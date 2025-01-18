@@ -12,6 +12,22 @@ package3
 
 
 - [ ] [K8S overview](https://kubernetes.io/ko/docs/concepts/overview/)
+* Master Node<br>
+  쿠버네티스가 제대로 동작할 수 있도록 클러스터를 관리하는 역할
+  * kube api server
+  * kube controller manager
+  * kube scheduler
+  * core DNS
+  * kubelet
+    클러스터 컨트롤 플레인 상태 관리
+* Worker Node<br>
+  애플리케이션 컨테이너가 생성된다.
+  * kube proxy
+  * network plugins(calico, flannel 등)
+  * kubelet
+    애플리케이션 워크로드 관리
+![Uploading image.png…]()
+
 - [ ] Istio
 
 
