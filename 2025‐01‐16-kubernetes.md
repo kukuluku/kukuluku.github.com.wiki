@@ -12,7 +12,8 @@ package3
 
 
 - [ ] [K8S overview](https://kubernetes.io/ko/docs/concepts/overview/)
-* Master Node<br>
+## Kubernetes
+### Master Node<br>
   쿠버네티스가 제대로 동작할 수 있도록 클러스터를 관리하는 역할
   * kube api server
   * kube controller manager
@@ -45,14 +46,14 @@ tolerations:
   taint와 toleration은 스케줄링 단계에서만 작동.
 
 <br>
-* Worker Node<br>
+### Worker Node<br>
   애플리케이션 컨테이너가 생성된다.
   * kube proxy
   * network plugins(calico, flannel 등)
   * kubelet
     애플리케이션 워크로드 관리
 
-* Kubelet<br>
+### Kubelet<br>
   Kubernetes의 에이전트로, 각 노드(master node, worker node)에서 실행. 노드의 상태를 Kubernetes API 서버와 주기적으로 동기화하고, Pod의 생성, 삭제, 상태 유지 작업 등을 수행.<br>
 스케줄링 기능이 없어, 직접 Pod를 배치하지 않는다.(스케줄러가 Pod를 배치하면 Kubelet이 해당 Pod를 실행)<br>
 로컬 노드 상태만 관리하며, 클러스터 전체 상태 관리는 API서버와 컨트롤러 매니저가 담당한다.
@@ -67,8 +68,32 @@ tolerations:
     워크로드 실행 및 관리
     Pod가 스케줄링 됨
 
-* 
+### Pod
+  쿠버네티스 컨테이너 애플리케이션의 기본 단위. 1개 이상의 컨테이너로 구성된 컨테이너의 집합.<br>
+  Pod는 여러 리눅스 네임스페이스를 공유하는 여러 컨테이너를 추상화 된 집합으로 사용하기 위해 사용.<br>
+  Pod내부의 컨테이너들은 네트워크 네임스페이스 등과 같은 리눅스 네임스페이스를 공유한다.<br>
+  * sidecar<br>
+    Pod에 정의된 부가적인 컨테이너를 sidecar 컨테이너라 한다. sidecar는 Pod내의 다른 컨테이너와 네트워크 환경 등을 공유한다.(Nginx 컨테이너 + 설정 로드 컨테이너 + 로거 컨테이너)<br>
+**Pod는 주 컨테이너와 주 컨테이너를 지원하는 사이드카 컨테이너를 포함하여 하나의 완전한 애플리케이션으로 동작한다.**
 
+```yaml
+apiVersion: v1       # 오브젝트의 API버전
+kind: Pod            # 리소스의 종류
+metadata:            # 리소스의 부가 정보
+  name: my-nginx-pod
+spec:                # 리소스 생성을 위한 자세한 정보
+  containers:
+  - name: my-nginx-container
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      protocol: TCP
+```
+
+
+### Replica Set
+### Service
+### Deployment
 - [ ] Istio
 
 
