@@ -144,9 +144,25 @@ kubectl rollout undo deployment my-nginx-deployment --to-revision=1
   * 클라우드 플랫폼의 로드 밸런서, 클러스터 노드의 포트 등을 통해 Pod를 외부로 노출한다.
 <br>
 주로 사용하는 서비스 타입
-* ClusterIP 타입: 
-* NodePort 타입:
-* LoadBalancer 타입:
+* ClusterIP 타입: Kubernetes 내부에서만 Pod에 접근할 때 사용. 외부에 Pod를 노출하지 않음
+* NodePort 타입: Pod에 접근할 수 있는 포트를 클러스터의 모든 노드에 동일하게 개방. 외부에서 Pod에 접근 가능. 랜덤 or 특정 포트 지정
+* LoadBalancer 타입: 클라우드 플랫폼에서 제공하는 로드 밸런서를 동적으로 프로비저닝 해 Pod에 연결. 외부에서 접근 가능. AWS, GCP, Azure등에서만 사용 가능
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hostname-svc-clusterip
+spec:
+  ports:
+    - name: web-port
+      port: 8080                   # 서비스의 IP에 접근할 때 사용할 port
+      targetPort: 80               # selector에서 지정한 라벨을 가진 Pod(대상)가 내부적으로 사용하는 포트(=Pod 템플릿의 containerPort)
+  selector:                        # 어떤 라벨을 가진 Pod에 접근하도록 할 것인지 지정
+    app: webserver
+  type: ClusterIP                  # 서비스의 타입 
+```
+쿠버네티스는 애플리케이션이 서비스나 Pod를 쉽게 찾을 수 있도록 내부 DNS를 구동하고 있으며, Pod들은 자동으로 이 DNS를 사용하도록 설정된다.(서비스의 metadata.name:spec.ports.0.port 로 접근 가능)
 
 - [ ] Istio
 
