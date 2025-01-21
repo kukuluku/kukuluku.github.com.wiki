@@ -127,13 +127,13 @@ selector:
 
 ### Deployment - ReplicaSet, Pod 배포를 관리
 일반적인 Kubernetes 환경에서는 Deployment에 Pod와 ReplicaSet 오브젝트를 정의해서 사용한다.<br>
-Deployment는 Replica Set의 상위 오브젝트이기 때문에 Deployment를 생성하면 그에 대응하는 Replica Set도 함께 생성된다.
+Deployment는 Replica Set의 상위 오브젝트이기 때문에 Deployment를 생성하면 그에 대응하는 Replica Set도 함께 생성된다.<br>
 <image src=https://github.com/user-attachments/assets/37bfe65e-017f-4ef7-9b83-ee7f99e66b5d width="40%" height="30%"><br>
 deployment는 업데이트 시 기존 Replica Set을 삭제하지 않고, Revision으로 보존한다. 이 Revision 값으로 rollback 가능.
 ```
 kubectl rollout undo deployment my-nginx-deployment --to-revision=1
 ```
-<image src=https://github.com/user-attachments/assets/a629fba0-0dc9-4ad1-b4ea-343f29642f30 width="40%" height="30%">
+<image src=https://github.com/user-attachments/assets/a629fba0-0dc9-4ad1-b4ea-343f29642f30 width="40%" height="30%" />
 
 **Deployment는 여러 개의 ReplicaSet을 관리하기 위한 상위 오브젝트이다. Deployment를 사용하면 ReplicaSet의 리비전 관리와 다양한 Pod의 롤링 업데이트 정책을 사용 가능하다.**
 <br>
@@ -142,12 +142,14 @@ kubectl rollout undo deployment my-nginx-deployment --to-revision=1
   * 여러 Pod에 쉽게 접근할 수 있도록 고유한 도메인 이름 부여
   * 여러 Pod에 접근할 때 요청을 분산하는 로드 밸런서 기능 수행
   * 클라우드 플랫폼의 로드 밸런서, 클러스터 노드의 포트 등을 통해 Pod를 외부로 노출한다.
-<br>
-주로 사용하는 서비스 타입
-* ClusterIP 타입: Kubernetes 내부에서만 Pod에 접근할 때 사용. 외부에 Pod를 노출하지 않음
-* NodePort 타입: Pod에 접근할 수 있는 포트를 클러스터의 모든 노드에 동일하게 개방. 외부에서 Pod에 접근 가능. 랜덤 or 특정 포트 지정
-* LoadBalancer 타입: 클라우드 플랫폼에서 제공하는 로드 밸런서를 동적으로 프로비저닝 해 Pod에 연결. 외부에서 접근 가능. AWS, GCP, Azure등에서만 사용 가능
 
+### 주로 사용하는 서비스 타입<br>
+  * ClusterIP 타입: Kubernetes 내부에서만 Pod에 접근할 때 사용. 외부에 Pod를 노출하지 않음
+  * NodePort 타입: Pod에 접근할 수 있는 포트를 클러스터의 모든 노드에 동일하게 개방. 외부에서 Pod에 접근 가능. 랜덤 or 특정 포트 지정
+  * LoadBalancer 타입: 클라우드 플랫폼에서 제공하는 로드 밸런서를 동적으로 프로비저닝 해 Pod에 연결. 외부에서 접근 가능. AWS, GCP, Azure등에서만 사용 가능
+<br>
+
+### ClusterIP 타입의 Service<br>
 ```yaml
 apiVersion: v1
 kind: Service
@@ -163,6 +165,74 @@ spec:
   type: ClusterIP                  # 서비스의 타입 
 ```
 쿠버네티스는 애플리케이션이 서비스나 Pod를 쉽게 찾을 수 있도록 내부 DNS를 구동하고 있으며, Pod들은 자동으로 이 DNS를 사용하도록 설정된다.(서비스의 metadata.name:spec.ports.0.port 로 접근 가능)
+<br>
+
+### NodePort 타입의 Service
+NodePort 타입의 Service는 클러스터 외부에서도 접근 가능. NodePort 타입의 Service는 ClusterIP의 기능을 포함한다.
+<image src=https://github.com/user-attachments/assets/b6edfdbc-2630-4bb5-9c1d-e206981cd56d width="40%" height="40%" />
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hostname-svc-nodeport
+spec:
+  ports:
+    - name: web-port
+      port: 8080
+      targetPort: 80
+  selector:
+    app: webserver
+  type: NodePort     
+```
+
+### LoadBalancer 타입의 Service
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hostname-svc-lb
+spec:
+  ports:
+    - name: web-port
+      port: 80
+      targetPort: 80
+  selector:
+    app: webserver
+  type: LoadBalancer
+```
+
+### 트래픽의 분배를 결정하는 서비스 속성
+```externalTrafficPolicy```는 트래픽 분배 설정을 할 수 있는 옵션이다. (Cluster/Local)
+  * externalTrafficPolicy: Cluster<br>
+    서비스의 기본 설정. 모든 워커 노드에서 동일한 랜덤 포트 오픈. 들어 온 요청이 다른 노드로 자유롭게 이동 가능. Pod가 죽어있더라도 다른 노드의 Pod로 자동 전달. 이 과정에서 추가적인 네트워크 hop 발생
+  * externalTrafficPolicy: Local<br>
+    Pod가 위치한 노드만 랜덤한 포트 오픈. 들어온 요청이 다른 노드로 가지 않고, 포드가 위치한 노드로만 전달. 노드 내에 Pod이 고르게 분산되어 있지 않을 경우, 특정 노드 Pod에 부하가 집중 되거나 적어 질 수 있음.
+<br>
+<image src=https://github.com/user-attachments/assets/c4cf9504-ee79-422f-a98f-cf55682e693e width="60%" height="40%" />
+
+### ExternalName - 요청을 외부로 리다이렉트
+서비스가 외부 도메인을 가르키도록 설정할 수 있음. 쿠버네티스와 별개로 존재하는 레거시 시스템에 연동해야 하는 상황에서 유용하게 사용 가능.<br>
+```yaml
+# k8s 내부의 Pod들이 externalname-svc(metadata.name)라는 이름으로 요청을 보내면, my.database.com(spec.externalName)에 접근.
+apiVersion: v1
+kind: Service
+metadata:
+  name: externalname-svc
+spec:
+  type: ExternalName
+  externalName: my.database.com
+```
+
+### Namespace - 리소스를 논리적 레이어로 구분
+Pod, ReplicaSet, Deployment, Service등과 같은 쿠버네티스 리소스들이 묶여 있는 하나의 그룹.<br>
+각 네임스페이스의 리소스들은 논리적으로만 구분되어 있고, 물리적으로 격리되어 있지 않음.
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+```
 
 - [ ] Istio
 
