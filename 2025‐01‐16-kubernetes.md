@@ -306,6 +306,48 @@ yaml파일로 정의 하거나, ```kubectl create configmap```명령어로 생�
 ### Secret
   ComfigMap을 사용할 때와 동일한 옵션으로 Secret생성 가능. 키-값 부분에서 값이 base64인코딩 되어 저장됨
 
+```yaml
+spec:
+  containers:
+  - name: my-container
+    image: busybox
+    envFrom:
+    - secretRef:
+      name: my-password
+
+  env:
+  - name: password
+    valueFrom:
+      secretKeyRef:
+        name: our-password
+        key: pw2  
+```
+
+  * 사설 레지스트리에 접근할 때 별도의 시크릿을 통해 레지스트리에 인증한다.
+  ```
+  # 방법1 - docker login 후 ~/.docker/config에 인증 정보가 저장되므로, 그 파일을 사용한다.
+  kubectl create secret generic registry-auth \
+  --from-file=.dockerconfig.json=/root/.docker/config.json \
+  --type=kubernetes.io/dockerconfigjson
+
+  # 방법2 - 직접 로그인 인증 정보 입력
+  kubectl create secret docker-registry registry-auth-by-cmd \
+  --docker-username=kkkang \
+  --docker-password=1234abcd \
+  --docker-server=kkkang.registry.com.  # 레지스트리 주소가 필요할 때만 사용(기본은 docker.io)
+  ```
+  * deployment 설정
+    ```yaml
+      spec:
+        containers:
+        - name: test-container
+          image: image-name
+        imagePullSecrets:
+        - name: registry-auth
+    ```
+
+  * kustomize를 사용하여 yaml 파일에서 secret을 분리하여 관리한다.
+
 - [ ] Istio
 
 
