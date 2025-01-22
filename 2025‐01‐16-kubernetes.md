@@ -233,6 +233,78 @@ kind: Namespace
 metadata:
   name: prod
 ```
+* ```<서비스 이름>.<네임스페이스 이름>.svc:<포트>``` 형태로 다른 네임스페이스의 서비스에 접근 가능하다.
+  ```
+  curl hostname-svc-clusterip.prod.svc:8080
+  ```
+* node와 같이 저수준의 오브젝트는 네임스페이스에 포함되지 않는다.
+  ```
+  kubectl api-resources --namespaced=false
+  ```
+
+### ConfigMap, Secret
+yaml 파일(애플리케이션)과 설정 값을 분리 할 수 있는 오브젝트. Config에는 설정 값을, Secret에는 노출되면 안 되는 비밀 값을 저장.
+
+### ConfigMap
+yaml파일로 정의 하거나, ```kubectl create configmap```명령어로 생성.
+  ```
+  kubectl create configmap <컨피그맵 이름> <설정들>
+  kubectl create configmap start-k8s --from-literal k8s=kubernetes --from-literal container=docker
+  ```
+### ConfigMap을 Pod에서 사용하는 방법
+  * ConfigMap 값을 컨테이너의 환경 변수로 사용<br>
+    ```envFrom```과 ```configMapRef```항목을 지정하면, 지정된 ConfigMap의 여러 키-값을 모두 환경 변수로 불러온다.
+    ```yaml
+    containers:
+      - name: my-webserver
+        image: alicek106/rr-test:echo-hostname
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name: log-level-configmap
+        - configMapRef:
+            name: start-k8s
+    ```
+    ```valueFrom```과 ```configMapKeyRef```를 사용하면 여러 키-값이 있는 ConfigMap에서 특정 데이터만 환경 변수로 가져 올 수 있다.
+    ```yaml
+    env:
+    - name: ENV_KEYNAME_1   # 컨테이너에 새롭게 등록될 환경 변수 키
+      valueFrom:
+        configMapKeyRef:
+          name: start-k8s   # 참조할 ConfigMap 이름
+          key: k8s          # 가져올 데이터 값의 키(최종 pod 내부에서는 ENV_KEYNAME_1=kubernetes 로 환경 변수 등록)
+    ```
+  * ConfigMap 값을 Pod 내부의 파일로 마운트해 사용<br>
+    ```containers.volumeMounts```와 ```volumes.configMap```을 사용하여 컨피그맵을 Pod 내부 파일로 마운트 할 수 있다. 
+    마운트 시 컨피그맵의 키는 파일명, 값은 파일 내용이 된다.
+    ```yaml
+    containers:
+      - name: my-webserver
+        image: alicek106/rr-test:echo-hostname
+        volumeMounts:
+        - name: configmap-volume      # volumes에서 정의한 컨피그맵 볼륨 이름
+          mountPath: /etc/config      # 컨피그맵 데이터가 위치할 경로
+      volumes:
+        - name: configmap-volume      # 컨피그맵 볼륨 이름
+          configMap:
+            name: start-k8s           # 키-값 데이터를 가져올 컨피그맵의 이름
+            items:                    # 컨피그맵에서 특정 값만 가져올 때 사용(전부 가져올 땐 생략)
+            - key: k8s                # k8s라는 키의 값을 가져옴
+              path: k8s_fullname      # 컨테이너에 생성되는 최종 파일의 이름
+    ```
+
+  * 파일로부터 컨피그맵 생성
+    ```--from-literal``` 옵션 대신 ```--from-file``` 옵션을 사용. 키의 이름을 지정하지 않으면 파일명이 키, 파일내용이 값이 된다.
+    ```--from-env-file``` 옵션을 사용하면 여러 개의 키-값 데이터를 각각 
+    ```
+    kubectl create configmap <컨피그맵 이름> --from-file <파일 이름>
+    kubectl create configmap index-file --from-file index.html
+    kubectl create configmap index-file-with-key --from-file myindex=index.html
+    kubectl create configmap envs --from-env-file multiple-keys.env
+    ```
+### Secret
+    ComfigMap을 사용할 때와 동일한 옵션으로 Secret생성 가능. 키-값 부분에서 값이 base64인코딩 되어 저장됨
 
 - [ ] Istio
 
