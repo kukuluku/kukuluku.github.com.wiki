@@ -346,7 +346,17 @@ spec:
         - name: registry-auth
     ```
 
-  * kustomize를 사용하여 yaml 파일에서 secret을 분리하여 관리한다.
+  * kustomize를 사용하여 yaml 파일에서 secret을 분리하여 관리한다.(Secret과 ConfigMap 모두 가능)<br>
+    configMapGenerator, secretGenerator
+    ```yaml
+    secretGenerator:
+    - name: kustomize-secret
+      type: kubernetes.io/tls
+      files:
+      - tls.crt=cert.crt
+      - tls.key=cert.key
+    ```
+
 
 - [ ] Istio
 
