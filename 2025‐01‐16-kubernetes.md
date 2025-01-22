@@ -304,7 +304,7 @@ yaml파일로 정의 하거나, ```kubectl create configmap```명령어로 생�
     kubectl create configmap envs --from-env-file multiple-keys.env
     ```
 ### Secret
-    ComfigMap을 사용할 때와 동일한 옵션으로 Secret생성 가능. 키-값 부분에서 값이 base64인코딩 되어 저장됨
+  ComfigMap을 사용할 때와 동일한 옵션으로 Secret생성 가능. 키-값 부분에서 값이 base64인코딩 되어 저장됨
 
 - [ ] Istio
 
