@@ -357,7 +357,24 @@ spec:
       - tls.key=cert.key
     ```
 
+## Ingress
+  외부 요청을 처리하기 위한 쿠버네티스 오브젝트. 여러 ```Deployment```를 외부에 노출할 때 ```Service```로도 구현이 가능하지만, 통합된 엔드포인트 관리등 효율적인 구현을 위해 사용. 즉 외부 요청에 대한 처리 규칙을 쿠버네티스 자체 기능으로 편하게 관리할 수 있는 것이 Ingress의 핵심 기능.<br>
+  *  외부 요청의 라우팅
+    특정 경로로 들어온 요청을 어떤 서비스로 전달할지 정의하는 라우팅 규칙 설정
+  * 가상 호스트 기반의 요청 처리
+    같은 IP에 대해 다른 도메인 이름으로 요청이 도착했을 때, 처리 방식 정의
+  * SSL/TLS 보안 연결 처리
+    여러 서비스로 요청을 라우팅할 때 보안 인증서 적용
+<div style="display: flex; justify-content: center; align-items: center;">
+<image src=https://github.com/user-attachments/assets/9b4a0345-aad8-41c4-8c0f-c960e4c3682d width="45%" height="300" />
+<image src=https://github.com/user-attachments/assets/804f073d-93ac-41a5-aac0-3ed667e7ca62 width="45%" height="300" />
+</div>
 
+* 인그레스는 인그레스 컨트롤러라는 서버(Nginx, Kong 등등)와 함께 사용해야 한다.
+* nginx ingress controller 설치
+  ```
+  kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/cloud/deploy.yaml
+  ```
 - [ ] Istio
 
 
