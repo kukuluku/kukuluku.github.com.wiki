@@ -375,6 +375,13 @@ spec:
   ```
   kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/cloud/deploy.yaml
   ```
+
+## PV & PVC
+쿠버네티스에서 어느 노드에서도 접근해 사용할 수 있는 PV를 사용해 데이터를 영속적으로 보관한다. Pod에 장애가 생겨 다른 노드로 옮겨가더라도 PV에 연결해 데이터를 사용 가능하다. NFS, AWS의 EBS, Ceph, GlusterFS등이 있다.
+<image src=https://github.com/user-attachments/assets/3bd79044-8f00-4df7-a49d-76f639dc935e width="70%" />
+
+
+
 - [ ] Istio
 
 
