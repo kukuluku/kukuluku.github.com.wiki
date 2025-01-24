@@ -377,8 +377,47 @@ spec:
   ```
 
 ## PV & PVC
-쿠버네티스에서 어느 노드에서도 접근해 사용할 수 있는 PV를 사용해 데이터를 영속적으로 보관한다. Pod에 장애가 생겨 다른 노드로 옮겨가더라도 PV에 연결해 데이터를 사용 가능하다. NFS, AWS의 EBS, Ceph, GlusterFS등이 있다.
+쿠버네티스에서 어느 노드에서도 접근해 사용할 수 있는 PV를 사용해 데이터를 영속적으로 보관한다. Pod에 장애가 생겨 다른 노드로 옮겨가더라도 PV에 연결해 데이터를 사용 가능하다. NFS, AWS의 EBS, Ceph, GlusterFS등이 있다.<br>
+쿠버네티스의 PV, PVC 두 개의 오브젝트는 Pod이 볼륨의 세부 사항을 몰라도 볼륨을 사용할 수 있도록 추상화해주는 역할을 한다.
+  * PV: 실제 외부 저장소(aws EBS등)와 매치되는 추상화 된 레이어(운영자)
+  * PVC: 사용자가 PV를 사용하기 위한 추상화된 레이어. PV이 PVC이 요구하는 리소스를 만족 시킬 때 연결된다.
+
 <image src=https://github.com/user-attachments/assets/3bd79044-8f00-4df7-a49d-76f639dc935e width="70%" />
+<img width="639" alt="image" src="https://github.com/user-attachments/assets/8d6afbeb-e7bc-4c16-a7bb-b86512664fe7" />
+
+<img width="542" alt="image" src="https://github.com/user-attachments/assets/2f4af3f1-d672-4a82-81c4-efa5a891eea6" />
+<br>
+  * 퍼시스턴트 볼륨 클레임을 통해 볼륨을 요청할 때 볼륨 크기, 1:N 혹은 1:1 쓰기 여부, 읽기 전용 등 볼륨 요구 사항을 쿠버네티스에 전달할 수도 있다.
+
+EBS PV
+```yaml
+apiVersion: v1
+kind: PersistantVolume
+metadata:
+  name: ebs-pv
+spec:
+  capacity:
+    storage: 5Gi           # 5GB 크기
+  accessModes:
+    - ReadWriteOnce.       # 하나의 Pod(혹은 인스턴스)에 마운트 될 수 있음
+  awsElasticBlockStore:    # 볼륨의 종류에 따라 항목이 달라진다.
+    fsType: ext4
+    volumeID: <VOLUME_ID>
+```
+  **PV의 spec 내부 조건들은 실제 볼륨의 속성이 아니라, PVC와 매칭 시키기 위한 메타데이터이다. accessMode, 크기 외에도 storageClassName과 label selector도 사용 가능하다.<br>**
+<img width="654" alt="image" src="https://github.com/user-attachments/assets/bf92f663-0b92-4d3a-b8d2-ea2716718702" />
+
+### 퍼시스턴트 볼륨의 상태
+Available -> PVC바인드: Bound -> PVC삭제: Released -> PV재 생성: Available
+  * PVC가 바인드 되었던 상태에서는 PVC를 삭제해도 PV는 Released 상태가 되어 사용 불가능하다. PV도 재생성 해 주면 Available이 되어 사용 가능하다.
+  * PV Reclaim Policy
+    * Retain: 디폴트 설정. PVC 삭제 후 Released 전환. 데이터는 그대로 보존됨.
+    * Delete: PV 사용 후 자동으로 삭제, 외부 스토리지도 가능하면 삭제함
+    * Recycle: PVC이 삭제되었을 때 Available 상태로 만들어준다.(deorecated예정
+)
+<br>
+  * Dynamic Provisioning
+    PVC이 요구하는 조건과 일치하는 PV가 존재하지 않는다면 자동으로 PV와 외부 스토리지를 함께 프로비저닝하는 기능. storageClass 정보를 참고해 외부 스토리지 생성
 
 
 
