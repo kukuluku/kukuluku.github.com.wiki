@@ -419,7 +419,10 @@ Available -> PVC바인드: Bound -> PVC삭제: Released -> PV재 생성: Availab
   * Dynamic Provisioning
     PVC이 요구하는 조건과 일치하는 PV가 존재하지 않는다면 자동으로 PV와 외부 스토리지를 함께 프로비저닝하는 기능. storageClass 정보를 참고해 외부 스토리지 생성
 
+<br>
 
+### StatefulSet
+상태를 가지는 Pod를 관리하기 위한 오브젝트. Pod에 이름에 인식이 가능한 index가 붙어 생성된다.
 
 - [ ] Istio
 
